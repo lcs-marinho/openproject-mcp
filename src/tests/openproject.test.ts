@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadOpenProjectConfig, parseEnvContent } from "../config.js";
-import { buildWorkPackagePayload } from "../tools/common.js";
+import { buildWorkPackagePayload, summarizeWorkPackage } from "../tools/common.js";
+import { buildFiltersQuery } from "../tools/workPackages.js";
 
 test("parseEnvContent parses quoted and unquoted entries", () => {
   const raw = '# comment\nOPENPROJECT_URL="https://op.example.com"\nOPENPROJECT_API_KEY=\'secret123\'\n';
@@ -32,4 +33,32 @@ test("buildWorkPackagePayload maps fields and links correctly", () => {
     status: { href: "/api/v3/statuses/12" },
     parent: { href: "/api/v3/work_packages/3640" },
   });
+});
+
+test("buildFiltersQuery encodes status, assignee, and parent filters", () => {
+  assert.equal(buildFiltersQuery({}), "");
+  const query = buildFiltersQuery({ statusId: 12, parentId: 3640 });
+  const decoded = JSON.parse(decodeURIComponent(query.replace("&filters=", "")));
+  assert.deepEqual(decoded, [
+    { status: { operator: "=", values: ["12"] } },
+    { parent: { operator: "=", values: ["3640"] } },
+  ]);
+});
+
+test("summarizeWorkPackage extracts children links when present", () => {
+  const summary = summarizeWorkPackage({
+    id: 3640,
+    subject: "Card pai",
+    lockVersion: 1,
+    _links: {
+      children: [
+        { href: "/api/v3/work_packages/3650", title: "Sub 1" },
+        { href: "/api/v3/work_packages/3651", title: "Sub 2" },
+      ],
+    },
+  });
+  assert.deepEqual(summary.children, [
+    { id: 3650, title: "Sub 1" },
+    { id: 3651, title: "Sub 2" },
+  ]);
 });

@@ -15,10 +15,18 @@ const workPackageFieldsSchema = {
   customFields: z.record(z.unknown()).optional(),
 };
 
-function buildFiltersQuery(statusId?: number, assigneeId?: number): string {
+export interface WorkPackageFilters {
+  statusId?: number;
+  assigneeId?: number;
+  parentId?: number;
+}
+
+/** Serializes optional OpenProject work package filters into a query string. */
+export function buildFiltersQuery({ statusId, assigneeId, parentId }: WorkPackageFilters): string {
   const filters: Array<Record<string, unknown>> = [];
   if (statusId !== undefined) filters.push({ status: { operator: "=", values: [String(statusId)] } });
   if (assigneeId !== undefined) filters.push({ assignee: { operator: "=", values: [String(assigneeId)] } });
+  if (parentId !== undefined) filters.push({ parent: { operator: "=", values: [String(parentId)] } });
   return filters.length > 0 ? `&filters=${encodeURIComponent(JSON.stringify(filters))}` : "";
 }
 
@@ -31,15 +39,16 @@ async function fetchLockVersion(client: OpenProjectClient, workPackageId: number
 export function registerWorkPackageTools(server: McpServer, client: OpenProjectClient): void {
   server.tool(
     "list_work_packages",
-    "List work packages in a project with optional status or assignee filters.",
+    "List work packages in a project with optional status, assignee, or parent filters.",
     {
       projectId: z.number().int().positive(),
       statusId: z.number().int().positive().optional(),
       assigneeId: z.number().int().positive().optional(),
+      parentId: z.number().int().positive().optional(),
       pageSize: z.number().int().min(1).max(100).default(50),
     },
-    async ({ projectId, statusId, assigneeId, pageSize }) => {
-      const query = buildFiltersQuery(statusId, assigneeId);
+    async ({ projectId, statusId, assigneeId, parentId, pageSize }) => {
+      const query = buildFiltersQuery({ statusId, assigneeId, parentId });
       const res = await client.get<{ _embedded?: { elements?: Array<Record<string, unknown>> } }>(
         `/api/v3/projects/${projectId}/work_packages?pageSize=${pageSize}${query}`
       );
