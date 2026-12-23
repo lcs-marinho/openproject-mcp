@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "openproject": {
+      "command": "node",
+      "args": [
+        "/home/lucasdev/.gemini/antigravity/scratch/openproject-mcp/dist/index.js"
+      ]
+    }
+  }
+}
