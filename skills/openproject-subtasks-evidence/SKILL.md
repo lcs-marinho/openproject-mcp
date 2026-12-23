@@ -28,20 +28,34 @@ using the `openproject` MCP tools.
 
 3. **Draft concise subtasks:**
    Keep each subtask short, objective, and free of fluff:
-   - **Título:** concise action summary (e.g. `Refatorado método para atender múltiplos usos`).
-   - **Descrição:** 1–3 sentences explaining what changed and why, followed by a
-     short **Evidências** section describing functional validation and affected
-     scope — **do NOT include git commit hashes or technical CLI commands**
-     (such as `npm run build`, `npx tsc`, `git ...`).
+   - **Título (`subject`):** concise action summary (e.g. `Refatorado método para atender múltiplos usos`).
+   - **Descrição (`description` — subtasks only):** always format the subtask
+     `description` in Markdown as a 2-column table containing **Título**,
+     **Descrição** (1–2 concise sentences explaining what changed and why), and
+     **Evidências** *(optional — include only when necessary, e.g. functional
+     validation, test coverage, or screenshots; **do NOT include git commit
+     hashes or technical CLI commands** such as `npm run build`, `npx tsc`,
+     `git ...`)*:
+     ```markdown
+     | **Título** | <título da subtarefa> |
+     | --- | --- |
+     | **Descrição** | <o que mudou e por quê> |
+     | **Evidências** | <validação funcional e escopo afetado> |
+     ```
    - **Tipo (`typeId`):** default to `Tarefa Desenvolvimento` (unless the user
      requests another type).
    - **Status (`statusId`):** default to `Concluido` when completed, or as
      requested.
 
 4. **Approval gate (MANDATORY):**
-   - Present a clear summary of the parent card `#ID`, each planned subtask
-     (**Título**, **Descrição**, **Status**, **Tipo**), and any local print
-     paths to attach.
+   - Present the parent card `#ID`, default **Tipo** / **Status**, any local
+     print paths to attach, and **always** format the planned subtasks as a
+     Markdown table with the columns `Título`, `Descrição`, and `Evidências`:
+     ```markdown
+     | Título | Descrição | Evidências |
+     | --- | --- | --- |
+     | ... | ... | ... |
+     ```
    - **Wait for explicit user approval** before calling any write tool
      (`create_work_package`, `create_subtasks_batch`, `update_work_package`, or
      `attach_evidence`).
