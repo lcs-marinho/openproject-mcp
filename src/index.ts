@@ -6,6 +6,7 @@ import { loadOpenProjectConfig } from "./config.js";
 import { registerAttachmentTools } from "./tools/attachments.js";
 import { registerBoardTools } from "./tools/boards.js";
 import { registerProjectTools } from "./tools/projects.js";
+import { registerUserTools } from "./tools/users.js";
 import { registerWorkPackageTools } from "./tools/workPackages.js";
 
 function createServer(): McpServer {
@@ -13,6 +14,7 @@ function createServer(): McpServer {
   const client = new OpenProjectClient(config);
   const server = new McpServer({ name: "openproject-mcp", version: "1.0.0" });
   registerProjectTools(server, client);
+  registerUserTools(server, client);
   registerWorkPackageTools(server, client);
   registerAttachmentTools(server, client);
   registerBoardTools(server, client);

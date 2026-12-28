@@ -33,7 +33,8 @@ Atualmente, o plugin conta com **2 skills** prontas para uso, mas o projeto foi 
 ## Ferramentas MCP Incluídas
 
 - **Projetos e Schemas:** `list_projects`, `get_project_schema`
-- **Pacotes de Trabalho e Subtarefas:** `list_work_packages` (com filtros opcionais por status, responsável e `parentId`), `get_work_package` (com retorno de `children`), `create_work_package`, `create_subtasks_batch`, `update_work_package`
+- **Usuários e Status:** `get_current_user`, `list_users` (com busca opcional por nome), `list_statuses` (com flag `isClosed`)
+- **Pacotes de Trabalho e Subtarefas:** `list_work_packages` (global ou por `projectId`, com filtros opcionais por `statusId`, `state`: `all` | `open` | `closed`, `assigneeId` e `parentId`, retornando `isClosed` e `projectId`), `get_work_package` (com retorno de `children` e `isClosed`), `create_work_package`, `create_subtasks_batch`, `update_work_package`
 - **Evidências e Anexos:** `attach_evidence` (anexa imagem local e opcionalmente incorpora na descrição)
 - **Quadros (Boards):** `list_boards`, `list_board_cards`, `move_board_card`
 

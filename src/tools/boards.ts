@@ -61,7 +61,9 @@ export function registerBoardTools(server: McpServer, client: OpenProjectClient)
         name?: string;
         _embedded?: { results?: { _embedded?: { elements?: Array<Record<string, unknown>> } } };
       }>(`/api/v3/queries/${queryId}?pageSize=100`);
-      const cards = (query._embedded?.results?._embedded?.elements ?? []).map(summarizeWorkPackage);
+      const cards = (query._embedded?.results?._embedded?.elements ?? []).map((wp) =>
+        summarizeWorkPackage(wp)
+      );
       return textResult({ queryId, columnName: query.name ?? "", cards });
     }
   );

@@ -51,27 +51,43 @@ interface LinkItem {
   href?: string;
 }
 
+function extractLinkId(item?: LinkItem): number | null {
+  const id = Number(item?.href?.split("/").pop());
+  return Number.isFinite(id) && id > 0 ? id : null;
+}
+
 function summarizeChildren(children: unknown): Array<{ id: number; title: string | null }> {
   if (!Array.isArray(children)) return [];
   return children
     .map((item: LinkItem) => {
-      const id = Number(item.href?.split("/").pop());
-      return Number.isFinite(id) && id > 0 ? { id, title: item.title ?? null } : null;
+      const id = extractLinkId(item);
+      return id !== null ? { id, title: item.title ?? null } : null;
     })
     .filter((item): item is { id: number; title: string | null } => item !== null);
 }
 
 /** Extracts a concise summary object from a raw OpenProject work package. */
-export function summarizeWorkPackage(wp: Record<string, unknown>) {
+export function summarizeWorkPackage(
+  wp: Record<string, unknown>,
+  statusClosedMap?: Map<number, boolean>
+) {
   const links = (wp._links ?? {}) as Record<string, LinkItem | LinkItem[] | undefined>;
   const single = (key: string) => (Array.isArray(links[key]) ? undefined : (links[key] as LinkItem | undefined));
+  const statusId = extractLinkId(single("status"));
+  const isClosed =
+    statusId !== null && statusClosedMap?.has(statusId) ? statusClosedMap.get(statusId) ?? null : null;
   return {
     id: wp.id,
     subject: wp.subject,
+    projectId: extractLinkId(single("project")),
+    project: single("project")?.title ?? null,
     type: single("type")?.title ?? null,
+    statusId,
     status: single("status")?.title ?? null,
+    isClosed,
     assignee: single("assignee")?.title ?? null,
     version: single("version")?.title ?? null,
+    parentId: extractLinkId(single("parent")),
     parent: single("parent")?.title ?? null,
     children: summarizeChildren(links.children),
     lockVersion: wp.lockVersion,
