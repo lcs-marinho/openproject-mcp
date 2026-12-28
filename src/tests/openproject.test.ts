@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadOpenProjectConfig, parseEnvContent } from "../config.js";
 import { buildWorkPackagePayload, summarizeWorkPackage } from "../tools/common.js";
+import { extractContextTokens, filterBoardsByTarget, scoreCardContext } from "../tools/boards.js";
 import { buildUsersQuery } from "../tools/users.js";
 import { buildFiltersQuery, buildWorkPackagesEndpoint } from "../tools/workPackages.js";
 
@@ -109,4 +110,55 @@ test("buildUsersQuery encodes optional name search", () => {
   assert.deepEqual(JSON.parse(decodeURIComponent(query.split("&filters=")[1])), [
     { name: { operator: "~", values: ["Lucas"] } },
   ]);
+});
+
+test("summarizeWorkPackage extracts createdAt and updatedAt", () => {
+  const summary = summarizeWorkPackage({
+    id: 101,
+    subject: "Card com datas",
+    createdAt: "2026-12-01T10:00:00Z",
+    updatedAt: "2026-12-10T15:30:00Z",
+  });
+  assert.equal(summary.createdAt, "2026-12-01T10:00:00Z");
+  assert.equal(summary.updatedAt, "2026-12-10T15:30:00Z");
+});
+
+test("extractContextTokens normalizes accents, case, punctuation, and duplicates", () => {
+  const tokens = extractContextTokens("Autenticação OAuth2, e autenticação API!");
+  assert.deepEqual(tokens, ["autenticacao", "oauth2", "api"]);
+});
+
+test("filterBoardsByTarget filters boards by boardIds and projectIdentifier", () => {
+  const grids = [
+    { id: 1, name: "Sprint A", _links: { scope: { href: "/projects/alpha/boards" } } },
+    { id: 2, name: "Sprint B", _links: { scope: { href: "/projects/beta/boards" } } },
+    { id: 3, name: "Overview", _links: { scope: { href: "/projects/alpha/overview" } } },
+  ];
+  assert.deepEqual(
+    filterBoardsByTarget(grids).map((g) => g.id),
+    [1, 2]
+  );
+  assert.deepEqual(
+    filterBoardsByTarget(grids, [2]).map((g) => g.id),
+    [2]
+  );
+  assert.deepEqual(
+    filterBoardsByTarget(grids, undefined, "alpha").map((g) => g.id),
+    [1]
+  );
+});
+
+test("scoreCardContext scores matches across card fields and board location", () => {
+  const card = summarizeWorkPackage({
+    id: 500,
+    subject: "Corrigir login OAuth",
+    description: { raw: "Erro ao renovar token de acesso" },
+    _links: {
+      assignee: { title: "Lucas" },
+      status: { href: "/api/v3/statuses/2", title: "Em progresso" },
+    },
+  });
+  const tokens = extractContextTokens("login token lucas inexistente");
+  assert.equal(scoreCardContext(card, tokens, "Sprint 1", "Doing"), 3);
+  assert.equal(scoreCardContext(card, ["inexistente"]), 0);
 });

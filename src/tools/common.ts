@@ -91,6 +91,8 @@ export function summarizeWorkPackage(
     parent: single("parent")?.title ?? null,
     children: summarizeChildren(links.children),
     lockVersion: wp.lockVersion,
+    createdAt: (wp.createdAt as string | undefined) ?? null,
+    updatedAt: (wp.updatedAt as string | undefined) ?? null,
     description: (wp.description as { raw?: string } | undefined)?.raw ?? "",
   };
 }
